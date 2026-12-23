@@ -46,6 +46,12 @@ export async function removeEmailJob(emailId: string): Promise<void> {
 }
 
 export async function recoverPendingEmails(): Promise<number> {
+  await pool.query(
+    `UPDATE emails
+     SET status = 'scheduled', updated_at = NOW()
+     WHERE status = 'sending' AND updated_at < NOW() - INTERVAL '2 minutes'`
+  );
+
   const res = await pool.query(
     `SELECT id, user_id, sender_email, recipient_email, subject, body, scheduled_at, delay_between_ms, hourly_limit
      FROM emails
